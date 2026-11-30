@@ -1,27 +1,82 @@
-import { Page } from '@playwright/test';
+// import { Page } from '@playwright/test';
+
+// export class LoginPage {
+
+//     constructor(private page: Page) {}
+
+//     async navigate() {
+//         await this.page.goto(
+//             'https://grantalchemy.techvedika.com/login'
+//         );
+//     }
+
+//     async login(email: string, password: string) {
+
+//         await this.page
+//             .getByPlaceholder('you@organization.com')
+//             .fill(email);
+
+//         await this.page
+//             .locator('input[type="password"]')
+//             .fill(password);
+
+//         await this.page
+//             .getByRole('button', {
+//                 name: 'Sign in'
+//             })
+//             .click();
+//     }
+// }
+
+
+
+import { Page, expect } from '@playwright/test';
 
 export class LoginPage {
 
-    constructor(private page: Page){}
+    constructor(private page: Page) {}
 
-    emailTextbox = this.page.getByPlaceholder('you@organization.com');
-
-    passwordTextbox = this.page.locator('input[type="password"]');
-
-    signInButton = this.page.getByRole('button', {
-        name: 'Sign in'
-    });
-
+    // Navigate to Login Page
     async navigate() {
-        await this.page.goto('/login');
+        await this.page.goto(
+            'https://grantalchemy.techvedika.com/login',
+            { waitUntil: 'domcontentloaded' }
+        );
+
+        console.log('Login page opened:', this.page.url());
     }
 
-    async login(email:string,password:string) {
+    // Login Method
+    async login(email: string, password: string) {
 
-        await this.emailTextbox.fill(email);
+        // Enter Email
+        await this.page
+            .getByPlaceholder('you@organization.com')
+            .fill(email);
 
-        await this.passwordTextbox.fill(password);
+        // Enter Password
+        await this.page
+            .locator('input[type="password"]')
+            .fill(password);
 
-        await this.signInButton.click();
+        // Click Sign In
+        await this.page
+            .getByRole('button', {
+                name: 'Sign in'
+            })
+            .click();
+
+        // Wait for login navigation or application response
+        await this.page.waitForLoadState('domcontentloaded')
+            .catch(() => {});
+
+        // Debug information
+        console.log('Current URL after login:', this.page.url());
+
     }
-}+
+
+    // Verify successful login
+    async verifyLogin() {
+        await expect(this.page).not.toHaveURL(/login/);
+    }
+}
