@@ -28,8 +28,12 @@ setup('Authenticate', async ({ page }) => {
     });
 
     // Verify successful login
-    await expect(page).not.toHaveURL(/organizations/);
+    await expect(page).toHaveURL(
+        /\/organizations\/[^/]+\/profile/,
+        { timeout: 30000 }
+    );
 
+    console.log('Current URL after login:', page.url());
     // Save authentication state
     await page.context().storageState({
         path: authFile

@@ -34,7 +34,7 @@ import { Page, expect } from '@playwright/test';
 
 export class LoginPage {
 
-    constructor(private page: Page) {}
+    constructor(private page: Page) { }
 
     // Navigate to Login Page
     async navigate() {
@@ -68,15 +68,46 @@ export class LoginPage {
 
         // Wait for login navigation or application response
         await this.page.waitForLoadState('domcontentloaded')
-            .catch(() => {});
+            .catch(() => { });
 
         // Debug information
         console.log('Current URL after login:', this.page.url());
 
     }
 
+
     // Verify successful login
     async verifyLogin() {
-        await expect(this.page).not.toHaveURL(/login/);
+
+        try {
+
+            await expect(this.page).toHaveURL(
+                /\/organizations\/[^/]+\/profile/,
+                { timeout: 30000 }
+            );
+
+            console.log('Login successful');
+            console.log('Current URL:', this.page.url());
+
+        } catch (error) {
+
+            if (!this.page.isClosed()) {
+
+                console.log('Login failed');
+                console.log('Current URL:', this.page.url());
+
+                await this.page.screenshot({
+                    path: 'test-results/login-failure.png',
+                    fullPage: true
+                });
+
+            }
+
+            throw error;
+
+        }
+
     }
+
 }
+
