@@ -3,13 +3,19 @@ import { Page, expect } from '@playwright/test';
 
 export class OrganizationProfilePage {
 
-    constructor(private page: Page) {}
+    constructor(private page: Page) { }
 
     // Navigate to Organization Profile page
     async navigate() {
 
+        const organizationId = process.env.ORGANIZATION_ID;
+
+        if (!organizationId) {
+            throw new Error('ORGANIZATION_ID is missing in .env');
+        }
+
         await this.page.goto(
-            'https://grantalchemy.techvedika.com/organizations/e0b15495-424a-42ca-a7a6-1bc8b89331c5/profile'
+            `/organizations/${organizationId}/profile`
         );
 
         await expect(
@@ -18,7 +24,6 @@ export class OrganizationProfilePage {
                 exact: true
             })
         ).toBeVisible();
-
     }
 
     // Reusable locator for summary cards
@@ -90,5 +95,85 @@ export class OrganizationProfilePage {
         ).toHaveAttribute('aria-selected', 'false');
 
     }
+
+    // Reusable locator for Edit button
+    getEditButton() {
+
+        return this.page.getByRole('button', {
+            name: 'Edit',
+            exact: true
+        });
+
+    }
+
+    // Click Edit button
+    async clickEdit() {
+
+        const editButton = this.getEditButton();
+
+        await expect(editButton).toBeVisible();
+        await expect(editButton).toBeEnabled();
+
+        await editButton.click();
+
+    }
+
+    // Reusable locator for fields
+    getField(fieldName: string) {
+
+        return this.page.getByRole('tabpanel')
+            .getByLabel(fieldName, { exact: false });
+
+    }
+
+    // Verify editable textbox
+    async verifyEditableField(fieldName: string) {
+
+        const field = this.getField(fieldName);
+
+        await expect(field).toBeVisible();
+        await expect(field).toBeEnabled();
+        await expect(field).toBeEditable();
+
+        console.log(`${fieldName} is editable`);
+
+    }
+
+    // Verify non-editable textbox
+    async verifyNonEditableField(fieldName: string) {
+
+        const field = this.getField(fieldName);
+
+        await expect(field).toBeVisible();
+        await expect(field).not.toBeEditable();
+
+        console.log(`${fieldName} is not editable`);
+
+    }
+
+    // Verify enabled dropdown
+    async verifyEnabledDropdown(fieldName: string) {
+
+        const field = this.getField(fieldName);
+
+        await expect(field).toBeVisible();
+        await expect(field).toBeEnabled();
+
+        console.log(`${fieldName} dropdown is enabled`);
+
+    }
+
+    // Verify disabled dropdown
+    async verifyDisabledDropdown(fieldName: string) {
+
+        const field = this.getField(fieldName);
+
+        await expect(field).toBeVisible();
+        await expect(field).toBeDisabled();
+
+        console.log(`${fieldName} dropdown is disabled`);
+
+    }
+
 
 }

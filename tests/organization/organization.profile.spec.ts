@@ -1,6 +1,6 @@
 
 import { test } from '@playwright/test';
-import { OrganizationProfilePage } from '../pages/OrganizationProfilePage';
+import { OrganizationProfilePage } from '../../pages/OrganizationProfilePage';
 
 const navigationData = [
 
@@ -33,26 +33,20 @@ test.describe('Organization Profile - Card Navigation', () => {
             `Verify ${data.card} card navigates to ${data.tab} tab`,
             async () => {
 
-                // Select a different tab initially
                 const initialTab = data.tab === 'Basic Info'
                     ? 'Leadership'
                     : 'Basic Info';
 
                 await organizationPage.clickTab(initialTab);
 
-                // Verify initial tab is selected
                 await organizationPage.verifyActiveTab(initialTab);
 
-                // Verify target tab is inactive before clicking
                 await organizationPage.verifyInactiveTab(data.tab);
 
-                // Click summary card
                 await organizationPage.clickSummaryCard(data.card);
 
-                // Verify corresponding tab is selected
                 await organizationPage.verifyActiveTab(data.tab);
 
-                // Verify previous tab is no longer selected
                 await organizationPage.verifyInactiveTab(initialTab);
 
             }
