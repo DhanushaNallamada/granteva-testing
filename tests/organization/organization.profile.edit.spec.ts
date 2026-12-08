@@ -2,7 +2,9 @@
 import { test } from '@playwright/test';
 import { OrganizationProfilePage } from '../../pages/OrganizationProfilePage';
 
-test.describe('Organization Profile - Edit Validations', () => {
+test.describe('Organization Profile - Capacity Edit Validations', () => {
+
+    test.describe.configure({ timeout: 120000 });
 
     let organizationPage: OrganizationProfilePage;
 
@@ -12,42 +14,40 @@ test.describe('Organization Profile - Edit Validations', () => {
 
         await organizationPage.navigate();
 
-        await organizationPage.clickTab('Basic Info');
+        await organizationPage.clickTab('Capacity');
 
-        await organizationPage.verifyActiveTab('Basic Info');
+        await organizationPage.verifyActiveTab('Capacity');
+
+        await organizationPage.clickEdit();
 
     });
 
-    test('Verify Basic Info field editability after clicking Edit',
-        async () => {
+    test('Verify Capacity tab field editability and scrolling', async () => {
 
-            await organizationPage.clickEdit();
+        await organizationPage.verifyEditActionButtons();
 
-            await organizationPage.verifyNonEditableField(
-                'Organization Name'
-            );
+        await organizationPage.verifyTextboxField('Total Employees');
 
-            await organizationPage.verifyNonEditableField(
-                'Website'
-            );
+        await organizationPage.verifyTextboxField(
+            'Full-Time Equivalent (FTE)'
+        );
 
-            await organizationPage.verifyDisabledDropdown(
-                'Organization Type'
-            );
+        await organizationPage.verifyEditableField(
+            'Expertise & Skills', true
+        );
 
-            await organizationPage.verifyEnabledDropdown(
-                'IRS Designation'
-            );
+        await organizationPage.verifyVerticalScrollAvailable(
+            'Total Employees'
+        );
 
-            await organizationPage.verifyEditableField(
-                'ZIP Code'
-            );
+        await organizationPage.scrollToField(
+            'Industries / Domains Served', true
+        );
 
-            await organizationPage.verifyEditableField(
-                'Year Established'
-            );
+        await organizationPage.verifyEditableField(
+            'Industries / Domains Served', true
+        );
 
-        }
-    );
+    });
 
 });

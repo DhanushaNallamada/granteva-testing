@@ -31,7 +31,7 @@ test.describe('Organization Profile - Card Navigation', () => {
 
         test(
             `Verify ${data.card} card navigates to ${data.tab} tab`,
-            async () => {
+            async ({ page }) => {
 
                 const initialTab = data.tab === 'Basic Info'
                     ? 'Leadership'
@@ -49,9 +49,26 @@ test.describe('Organization Profile - Card Navigation', () => {
 
                 await organizationPage.verifyInactiveTab(initialTab);
 
+               //await page.getByRole('textbox', { name: 'Email address' }).click();
+               await page.getByRole('textbox', { name: 'Email address' }).fill('co');
+               await page.getByRole('textbox', { name: 'Email address' }).click();
+               await page.getByRole('textbox', { name: 'Email address' }).fill('coradmin@yopmail.com');
+               await page.getByRole('textbox', { name: 'Password' }).click();
+               await page.getByRole('textbox', { name: 'Password' }).click();
+               await page.getByRole('textbox', { name: 'Password' }).fill('Password@123');
+               await page.getByRole('button', { name: 'Sign in' }).click();
+               await page.getByText('Org Capacity').click();
+               //await page.getByRole('button', { name: 'Edit' }).click();await organizationPage.verifyHeadquartersZipCodeEditable();
+
+                await organizationPage.scrollToField('Year Established');
+
+                await organizationPage.verifyEditableField('Year Established');
+
             }
         );
 
     }
+
+    
 
 });
